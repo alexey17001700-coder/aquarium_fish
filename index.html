@@ -699,7 +699,8 @@ void main(){
     if (now - fpsT0 > 500) {
       var f = Math.round(fpsCnt * 1000 / (now - fpsT0));
       var st = document.getElementById("status");
-      if (st) st.textContent = f + " fps · " + canvas.width + "x" + canvas.height + " · raymarch sdf";
+      if (st) st.textContent = f + " fps · " + canvas.width + "x" + canvas.height + " · " + quality.level + " · raymarch sdf";
+      console.log("[fps] " + f + " · " + canvas.width + "x" + canvas.height + " · " + quality.level + " · steps " + quality.steps);
       fpsCnt = 0; fpsT0 = now;
     }
 
