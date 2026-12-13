@@ -345,7 +345,7 @@ vec3 render(vec3 ro, vec3 rd){
   } else if (mat < 2.5){                 /* камень */
     base  = vec3(0.20, 0.22, 0.24);
     rough = 0.65;
-    emit += vec3(0.28, 0.48, 0.58) * caustic(p.xz, uTime) * 0.06 * ao;
+    emit += vec3(0.28, 0.48, 0.58) * ((uNoCaustics > 0.5) ? 0.0 : caustic(p.xz, uTime)) * 0.06 * ao;
   } else if (mat < 3.5){                 /* глаз */
     base  = vec3(0.02);
     rough = 0.08;
