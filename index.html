@@ -715,6 +715,11 @@ void main(){
 
   /* ================= ЗАПИСЬ WEBM ================= */
 
+  var qBtn = document.getElementById("qbtn");
+  if (qBtn) qBtn.addEventListener("click", function () {
+    setQuality(quality.level === "high" ? "low" : "high");
+  });
+
   var recBtn = document.getElementById("rec");
   recBtn.addEventListener("click", function () {
     if (window.AquariumRecorder) {
