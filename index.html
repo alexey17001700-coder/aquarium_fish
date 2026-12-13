@@ -368,12 +368,17 @@ void main(){
   vec3 vv = cross(wt, uu);
   vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.45 * wt);
 
-  /* Snell: воздух -> вода, eta = 1/1.33, на переднем стекле */
+  /* Snell: воздух -> вода, eta = 1/1.33. Один марш — один отскок:
+     стекло рисуется слоем (Fresnel), без второго прохода по сцене. */
   float glassZ = 3.0;
+  float glassF = 0.0;
+  vec3 rd0 = rd;
   if (ro.z > glassZ && rd.z < -0.001){
     float tt = (glassZ - ro.z) / rd.z;
     vec3 hit = ro + rd * tt;
     vec3 nn = vec3(0.0, 0.0, 1.0);
+    float cosT = clamp(dot(-rd, nn), 0.0, 1.0);
+    glassF = 0.04 + 0.96 * pow(1.0 - cosT, 5.0);    /* Fresnel, F0 = 0.04 */
     vec3 rf = refract(rd, nn, 1.0 / 1.33);
     if (dot(rf, rf) > 0.5){ rd = normalize(rf); ro = hit; }
   }
