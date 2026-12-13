@@ -72,6 +72,10 @@ uniform vec4  uFish[16];     // пары на рыбу: [i*2] = xyz позици
 uniform int   uSteps;        // качество: число шагов марша
 uniform int   uShSteps;      // качество: число шагов мягкой тени
 uniform float uShadowOn;     // 1.0 — тени включены, 0.0 — выключены (Low)
+uniform float uNoShadows;    // 1.0 — тени ОТКЛЮЧЕНЫ (диагностика)
+uniform float uNoAO;         // 1.0 — AO ОТКЛЮЧЁН
+uniform float uNoCaustics;   // 1.0 — каустика ОТКЛЮЧЕНА
+uniform float uNoRays;       // 1.0 — god rays ОТКЛЮЧЕНЫ
 
 #define NFISH 8
 #define STEPS 96
