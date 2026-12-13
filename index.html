@@ -319,7 +319,7 @@ vec3 render(vec3 ro, vec3 rd){
 
   float ao = calcAO(p, n);
   /* тени только для дна, камней и рыб: водоросли/глаз и стекло — не считаем */
-  float sh = (mat < 2.5) ? softShadow(p + n * 0.012, L) : 1.0;
+  float sh = (mat < 2.5 && uShadowOn > 0.5) ? softShadow(p + n * 0.012, L) : 1.0;
 
   vec3 base   = vec3(0.6);
   float rough = 0.5;
