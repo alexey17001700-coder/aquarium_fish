@@ -365,7 +365,7 @@ vec3 render(vec3 ro, vec3 rd){
 
   /* туман: F = 1 - exp(-dist*0.08) */
   float fogF = 1.0 - exp(-t * 0.08);
-  vec3 fogCol2 = fogCol + vec3(0.30, 0.48, 0.58) * godRays(p.x, p.y) * 2.0;
+  vec3 fogCol2 = fogCol + vec3(0.30, 0.48, 0.58) * godRays(p.x, p.y) * 2.0 * (1.0 - uNoRays);
   col = mix(col, fogCol2, clamp(fogF, 0.0, 1.0));
   return col;
 }
