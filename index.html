@@ -225,8 +225,8 @@ float march(vec3 ro, vec3 rd, out float mat){
     vec3 p = ro + rd * t;
     float m;
     float d = mapScene(p, m);
-    if (d < 0.0012 * max(1.0, t)){ mat = m; return t; }
-    t += max(d, 0.0015);
+    if (d < EPS * max(1.0, t)){ mat = m; return t; }
+    t += max(d * RELAX, 0.0015);      /* релаксированный шаг сглаживает пропуски */
     if (t > TMAX) break;
   }
   return -1.0;
