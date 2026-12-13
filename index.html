@@ -371,7 +371,33 @@ void main(){
 }
 </script>
 
-<script src="recorder.js"></script>
+<script>
+/* версия берётся из version.json → адрес ?v= обходит кеш браузера */
+(function () {
+  "use strict";
+  function loadRecorder(v) {
+    var s = document.createElement("script");
+    s.src = v ? ("recorder.js?v=" + v) : "recorder.js";
+    document.body.appendChild(s);
+  }
+  fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var v = String(d.v);
+      var el = document.getElementById("ver");
+      if (el) el.textContent = "v" + v;
+      var cur = new URLSearchParams(location.search).get("v");
+      if (cur !== v) {
+        var u = new URL(location.href);
+        u.searchParams.set("v", v);
+        location.replace(u.toString());
+        return;
+      }
+      loadRecorder(v);
+    })
+    .catch(function () { loadRecorder(null); });
+})();
+</script>
 <script>
 (function () {
   "use strict";
