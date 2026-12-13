@@ -253,6 +253,7 @@ float softShadow(vec3 ro, vec3 rd){
   float res = 1.0;
   float t = 0.06;
   for (int i = 0; i < SHSTEPS; i++){
+    if (i >= uShSteps) break;
     float h = mapOnly(ro + rd * t);
     if (h < 0.0015) return 0.0;
     res = min(res, 8.0 * h / t);
