@@ -305,7 +305,7 @@ vec3 render(vec3 ro, vec3 rd){
   } else if (mat < 1.5){                 /* рыба */
     base  = vec3(0.90, 0.42, 0.14);
     metal = 0.6;
-    float sc = sin(p.z * 40.0 + fbm(p * 6.0) * 6.0);   /* чешуя */
+    float sc = sin(p.z * 40.0 + vnoise(p * 6.0) * 6.0);   /* чешуя */
     base *= 0.86 + 0.22 * sc;
     rough = 0.26 + 0.14 * smoothstep(0.2, 1.0, sc);
   } else if (mat < 2.5){                 /* камень */
