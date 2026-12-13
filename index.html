@@ -733,7 +733,10 @@ void main(){
 
   var fpsCnt = 0, fpsT0 = 0;
 
+  var paused = false;      /* покадровый рендер видео ведёт время сам */
+
   function frame(now) {
+    if (paused) { lastNow = now; requestAnimationFrame(frame); return; }
     if (!lastNow) lastNow = now;
     var dt = (now - lastNow) / 1000;
     lastNow = now;
