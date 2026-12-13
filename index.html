@@ -643,7 +643,6 @@ void main(){
     gl.uniform3f(U.camPos, camPos[0], camPos[1], camPos[2]);
     gl.uniform3f(U.camTgt, camTgt[0], camTgt[1], camTgt[2]);
     gl.uniform4fv(U.fish, fishBuf);
-    gl.uniform4fv(U.fishFwd, fwdBuf);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
