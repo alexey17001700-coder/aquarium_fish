@@ -116,8 +116,12 @@ float smin(float a, float b, float k){
   return mix(b, a, h) - k * h * (1.0 - h);
 }
 
+/* дно: 2 октавы вместо 4 — рельеф тот же, map() вдвое дешевле.
+   каустика в map() не участвует никогда: она только в шейдинге пола. */
 float sandH(vec2 xz){
-  return -1.05 + 0.30 * fbm(vec3(xz * 1.5, 3.7));
+  vec3 q = vec3(xz * 1.5, 3.7);
+  float n = 0.6667 * vnoise(q) + 0.3333 * vnoise(q * 2.07 + 4.1);
+  return -1.05 + 0.30 * n;
 }
 
 float sdWeed(vec3 p, float bx, float bz, float h, float ph){
