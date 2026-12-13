@@ -34,6 +34,31 @@
     position:absolute; inset:0; display:none; padding:18px; overflow:auto;
     background:rgba(10,0,0,.92); color:#ff9a9a; font-size:12px; white-space:pre-wrap;
   }
+  #dbg {
+    position:absolute; right:12px; bottom:12px; display:flex; gap:12px; flex-wrap:wrap;
+    justify-content:flex-end; max-width:52%; font-size:11px; letter-spacing:.03em;
+    padding:8px 12px; border-radius:8px;
+    background:rgba(2,12,16,.66); border:1px solid rgba(60,180,200,.28);
+    backdrop-filter: blur(6px);
+  }
+  #dbg label { display:flex; align-items:center; gap:5px; cursor:pointer; opacity:.82; }
+  #dbg label:hover { opacity:1; }
+  #dbg input { accent-color:#48e0b0; width:13px; height:13px; cursor:pointer; }
+  #prog {
+    position:absolute; left:12px; top:12px; right:12px; height:18px; display:none;
+    border-radius:9px; overflow:hidden; background:rgba(2,12,16,.78);
+    border:1px solid rgba(60,220,180,.38); align-items:center;
+  }
+  #prog.on { display:flex; }
+  #progbar {
+    position:absolute; left:0; top:0; bottom:0; width:0%;
+    background:linear-gradient(90deg, rgba(30,160,130,.85), rgba(80,240,190,.85));
+    transition:width .08s linear;
+  }
+  #progtxt {
+    position:relative; width:100%; text-align:center; font-size:11px;
+    text-shadow:0 0 6px #000; color:#ddfff5;
+  }
 </style>
 </head>
 <body>
