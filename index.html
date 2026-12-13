@@ -199,7 +199,7 @@ float mapScene(vec3 p, out float mat){
 
   for (int i = 0; i < NFISH; i++){
     float fm;
-    float f = sdFish(p, uFish[i], uFishFwd[i], fm);
+    float f = sdFish(p, i, fm);
     if (f < d){ d = f; mat = fm; }
   }
   return d;
