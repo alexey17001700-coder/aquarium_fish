@@ -225,6 +225,7 @@ float march(vec3 ro, vec3 rd, out float mat){
   float t = 0.02;
   mat = -1.0;
   for (int i = 0; i < STEPS; i++){
+    if (i >= uSteps) break;
     vec3 p = ro + rd * t;
     float m;
     float d = mapScene(p, m);
