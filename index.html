@@ -537,8 +537,22 @@ void main(){
     fish:    gl.getUniformLocation(prog, "uFish[0]"),
     steps:   gl.getUniformLocation(prog, "uSteps"),
     shsteps: gl.getUniformLocation(prog, "uShSteps"),
-    shadow:  gl.getUniformLocation(prog, "uShadowOn")
+    shadow:  gl.getUniformLocation(prog, "uShadowOn"),
+    noSh:    gl.getUniformLocation(prog, "uNoShadows"),
+    noAO:    gl.getUniformLocation(prog, "uNoAO"),
+    noCau:   gl.getUniformLocation(prog, "uNoCaustics"),
+    noRays:  gl.getUniformLocation(prog, "uNoRays")
   };
+
+  /* диагностика: чекбоксы отключают проходы в шейдере */
+  var dbg = { shadows: false, ao: false, caustics: false, rays: false };
+
+  function applyDbg() {
+    gl.uniform1f(U.noSh,   dbg.shadows  ? 1.0 : 0.0);
+    gl.uniform1f(U.noAO,   dbg.ao       ? 1.0 : 0.0);
+    gl.uniform1f(U.noCau,  dbg.caustics ? 1.0 : 0.0);
+    gl.uniform1f(U.noRays, dbg.rays     ? 1.0 : 0.0);
+  }
 
   /* ---------- КАЧЕСТВО: High / Low ---------- */
   var quality = { level: "high", steps: 96, shsteps: 24, shadow: 1.0, w: 960, h: 540 };
