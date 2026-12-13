@@ -613,22 +613,23 @@ void main(){
 
   /* ================= ПАКЕТЫ UNIFORM ================= */
 
-  var fishBuf = new Float32Array(NFISH * 4);
-  var fwdBuf  = new Float32Array(NFISH * 4);
+  /* один uniform-массив vec4[16]: пара на рыбу, обновляется раз в кадр */
+  var fishBuf = new Float32Array(NFISH * 8);
 
   function packFish() {
     for (var i = 0; i < NFISH; i++) {
       var f = fish[i];
-      fishBuf[i * 4 + 0] = f.x;
-      fishBuf[i * 4 + 1] = f.y;
-      fishBuf[i * 4 + 2] = f.z;
-      fishBuf[i * 4 + 3] = f.phase;
+      var b = i * 8;
+      fishBuf[b + 0] = f.x;
+      fishBuf[b + 1] = f.y;
+      fishBuf[b + 2] = f.z;
+      fishBuf[b + 3] = f.phase;
 
       var sp = Math.hypot(f.vx, f.vy, f.vz) || 1e-5;
-      fwdBuf[i * 4 + 0] = f.vx / sp;
-      fwdBuf[i * 4 + 1] = f.vy / sp;
-      fwdBuf[i * 4 + 2] = f.vz / sp;
-      fwdBuf[i * 4 + 3] = sp;
+      fishBuf[b + 4] = f.vx / sp;
+      fishBuf[b + 5] = f.vy / sp;
+      fishBuf[b + 6] = f.vz / sp;
+      fishBuf[b + 7] = sp;
     }
   }
 
