@@ -67,13 +67,17 @@ uniform vec2  uResolution;
 uniform float uTime;
 uniform vec3  uCamPos;
 uniform vec3  uCamTarget;
-uniform vec4  uFish[8];      // xyz = позиция, w = фаза
-uniform vec4  uFishFwd[8];   // xyz = направление, w = скорость
+uniform vec4  uFish[16];     // пары на рыбу: [i*2] = xyz позиция + w фаза, [i*2+1] = xyz forward + w speed
 
 #define NFISH 8
-#define STEPS 72
+#define STEPS 96
 #define TMAX  26.0
+#define EPS   0.002
+#define RELAX 0.9
 #define PI    3.14159265
+#define FISH_R 0.62
+#define SHSTEPS 24
+#define SH_TMAX 5.0
 
 /* ---------------- hash / noise / fbm ---------------- */
 
