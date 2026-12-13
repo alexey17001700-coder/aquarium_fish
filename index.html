@@ -64,11 +64,19 @@
 <body>
 <div id="wrap">
   <canvas id="gl" width="960" height="540"></canvas>
+  <div id="prog"><div id="progbar"></div><span id="progtxt">0/600</span></div>
   <div id="hud">
-    <button id="rec">● записать 10 c → webm</button>
+    <button id="rec">● рендер видео 600 кадров</button>
     <button id="qbtn">качество: high</button>
+    <button id="diag">диагностика</button>
     <span id="status">webgl2 · glsl es 3.0 · raymarch sdf</span>
     <span id="ver">v…</span>
+  </div>
+  <div id="dbg">
+    <label><input type="checkbox" id="cShadows"> без теней</label>
+    <label><input type="checkbox" id="cAO"> без AO</label>
+    <label><input type="checkbox" id="cCaust"> без каустики</label>
+    <label><input type="checkbox" id="cRays"> без лучей</label>
   </div>
   <pre id="err"></pre>
 </div>
