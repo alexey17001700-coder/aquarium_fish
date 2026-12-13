@@ -68,6 +68,9 @@ uniform float uTime;
 uniform vec3  uCamPos;
 uniform vec3  uCamTarget;
 uniform vec4  uFish[16];     // пары на рыбу: [i*2] = xyz позиция + w фаза, [i*2+1] = xyz forward + w speed
+uniform int   uSteps;        // качество: число шагов марша
+uniform int   uShSteps;      // качество: число шагов мягкой тени
+uniform float uShadowOn;     // 1.0 — тени включены, 0.0 — выключены (Low)
 
 #define NFISH 8
 #define STEPS 96
