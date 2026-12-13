@@ -1,5 +1,5 @@
 {
-  "v": "1.3.0",
+  "v": "1.4.0",
   "build": "2026-12-13",
-  "note": "cache-bust: ?v= redirect + versioned recorder.js"
+  "note": "покадровый рендер 600@60fps + WebCodecs/WebM muxer + диагностика noShadows/noAO/noCaustics/noRays"
 }
