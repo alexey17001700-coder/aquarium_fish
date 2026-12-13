@@ -587,6 +587,8 @@ void main(){
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
+  var fpsCnt = 0, fpsT0 = 0;
+
   function frame(now) {
     if (!lastNow) lastNow = now;
     var dt = (now - lastNow) / 1000;
