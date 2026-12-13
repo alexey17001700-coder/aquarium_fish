@@ -602,6 +602,16 @@ void main(){
     packFish();
     draw();
 
+    /* FPS-метр: показывает реальную скорость рендера */
+    fpsCnt++;
+    if (!fpsT0) fpsT0 = now;
+    if (now - fpsT0 > 500) {
+      var f = Math.round(fpsCnt * 1000 / (now - fpsT0));
+      var st = document.getElementById("status");
+      if (st) st.textContent = f + " fps · " + canvas.width + "x" + canvas.height + " · raymarch sdf";
+      fpsCnt = 0; fpsT0 = now;
+    }
+
     requestAnimationFrame(frame);
   }
 
