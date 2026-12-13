@@ -495,8 +495,31 @@ void main(){
     time:    gl.getUniformLocation(prog, "uTime"),
     camPos:  gl.getUniformLocation(prog, "uCamPos"),
     camTgt:  gl.getUniformLocation(prog, "uCamTarget"),
-    fish:    gl.getUniformLocation(prog, "uFish[0]")
+    fish:    gl.getUniformLocation(prog, "uFish[0]"),
+    steps:   gl.getUniformLocation(prog, "uSteps"),
+    shsteps: gl.getUniformLocation(prog, "uShSteps"),
+    shadow:  gl.getUniformLocation(prog, "uShadowOn")
   };
+
+  /* ---------- КАЧЕСТВО: High / Low ---------- */
+  var quality = { level: "high", steps: 96, shsteps: 24, shadow: 1.0, w: 960, h: 540 };
+
+  function setQuality(level) {
+    quality.level = level;
+    if (level === "low") {
+      quality.steps = 64; quality.shsteps = 0; quality.shadow = 0.0;
+      quality.w = 640; quality.h = 360;
+    } else {
+      quality.steps = 96; quality.shsteps = 24; quality.shadow = 1.0;
+      quality.w = 960; quality.h = 540;
+    }
+    canvas.width = quality.w;
+    canvas.height = quality.h;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(U.res, canvas.width, canvas.height);
+    var b = document.getElementById("qbtn");
+    if (b) b.textContent = "качество: " + (level === "low" ? "low" : "high");
+  }
 
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.uniform2f(U.res, canvas.width, canvas.height);
