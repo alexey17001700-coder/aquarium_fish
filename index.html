@@ -777,22 +777,282 @@ void main(){
     setQuality(quality.level === "high" ? "low" : "high");
   });
 
-  var recBtn = document.getElementById("rec");
-  recBtn.addEventListener("click", function () {
-    if (window.AquariumRecorder) {
-      window.AquariumRecorder.start(canvas, {
-        seconds: 10,
-        fps: 30,
-        bitrate: 14000000,
-        filename: "aquarium.webm",
-        onState: function (txt) { statusEl.textContent = txt; }
-      });
-    } else {
-      statusEl.textContent = "recorder.js не загружен";
+  /* ================= ДИАГНОСТИКА (чекбоксы) ================= */
+
+  function bindDbg(id, key) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("change", function () { dbg[key] = el.checked; });
+  }
+  bindDbg("cShadows", "shadows");
+  bindDbg("cAO", "ao");
+  bindDbg("cCaust", "caustics");
+  bindDbg("cRays", "rays");
+
+  /* fps за фиксированное окно времени; реалтайм-цикл при этом продолжает рисовать */
+  function measure(ms, cb) {
+    var n = 0, t0 = 0;
+    function tick(now) {
+      if (!t0) t0 = now;
+      n++;
+      if (now - t0 >= ms) { cb(Math.round(n * 1000 / (now - t0))); return; }
+      requestAnimationFrame(tick);
     }
+    requestAnimationFrame(tick);
+  }
+
+  var COMBOS = [
+    ["всё включено",  { shadows: false, ao: false, caustics: false, rays: false }],
+    ["без теней",     { shadows: true,  ao: false, caustics: false, rays: false }],
+    ["без AO",        { shadows: false, ao: true,  caustics: false, rays: false }],
+    ["без каустики",  { shadows: false, ao: false, caustics: true,  rays: false }],
+    ["без лучей",     { shadows: false, ao: false, caustics: false, rays: true  }],
+    ["всё выключено", { shadows: true,  ao: true,  caustics: true,  rays: true  }]
+  ];
+
+  var diagBtn = document.getElementById("diag");
+  if (diagBtn) diagBtn.addEventListener("click", function () {
+    var save = { shadows: dbg.shadows, ao: dbg.ao, caustics: dbg.caustics, rays: dbg.rays };
+    var res = [], i = 0;
+    diagBtn.disabled = true;
+    console.log("=== ДИАГНОСТИКА " + canvas.width + "x" + canvas.height + " · steps " + quality.steps + " ===");
+    function runOne() {
+      if (i >= COMBOS.length) {
+        dbg = save;
+        diagBtn.disabled = false;
+        console.table(res);
+        statusEl.textContent = "диагностика: " + res.map(function (r) { return r.fps; }).join(" / ") + " fps";
+        return;
+      }
+      var c = COMBOS[i];
+      dbg = c[1];
+      measure(1400, function (fps) {
+        res.push({ режим: c[0], fps: fps });
+        console.log("[диагностика] " + c[0] + " → " + fps + " fps");
+        i++;
+        setTimeout(runOne, 60);
+      });
+    }
+    runOne();
   });
 
-  window.__aquarium = { gl: gl, get time() { return simTime; } };
+  /* ================= МИНИ-WEBM MUXER (VP9, один трек) ================= */
+
+  function bytesOf(v) { var a = []; if (v === 0) return [0]; while (v > 0) { a.unshift(v & 255); v = Math.floor(v / 256); } return a; }
+  function idBytes(hex) { var r = [], i; for (i = 0; i < hex.length; i += 2) r.push(parseInt(hex.substr(i, 2), 16)); return r; }
+  function vint(n) {
+    var len = 1, lim = 127, a, i;
+    while (n >= lim && len < 8) { len++; lim = Math.pow(2, 7 * len) - 1; }
+    a = bytesOf(n);
+    while (a.length < len) a.unshift(0);
+    a[0] |= 1 << (8 - len);
+    return a;
+  }
+  function el(hex, payload) { return idBytes(hex).concat(vint(payload.length), payload); }
+  function strBytes(s) { var r = [], i; for (i = 0; i < s.length; i++) r.push(s.charCodeAt(i) & 255); return r; }
+  function f64(v) {
+    var b = new Float64Array([v]), u = new Uint8Array(b.buffer), r = [], i;
+    for (i = 7; i >= 0; i--) r.push(u[i]);
+    return r;
+  }
+  function cat() { var r = [], k; for (k = 0; k < arguments.length; k++) r = r.concat(arguments[k]); return r; }
+
+  function Muxer(w, h, fps, durMs) {
+    this.w = w; this.h = h; this.fps = fps; this.durMs = durMs;
+    this.clusters = []; this.cur = false; this.tc = 0; this.blocks = [];
+  }
+  Muxer.prototype.add = function (data, key, ms) {
+    if (!this.cur || ms - this.tc > 900) {
+      if (this.cur) this.clusters.push({ tc: this.tc, blocks: this.blocks });
+      this.cur = true; this.tc = ms; this.blocks = [];
+    }
+    this.blocks.push({ rel: ms - this.tc, key: key, data: data });
+  };
+  Muxer.prototype.finish = function () {
+    if (this.cur) this.clusters.push({ tc: this.tc, blocks: this.blocks });
+
+    var ebmlHead = el("1A45DFA3", cat(
+      el("4286", [1]), el("42F7", [1]), el("42F2", [4]), el("42F3", [8]),
+      el("4282", strBytes("webm")), el("4287", [4]), el("4285", [2])
+    ));
+
+    var segHead = cat(
+      el("1549A966", cat(
+        el("2AD7B1", bytesOf(1000000)),        /* TimecodeScale = 1e6 → 1 тик = 1 мс */
+        el("4489", f64(this.durMs)),           /* Duration, мс */
+        el("4D80", strBytes("shtab_mux")),
+        el("5741", strBytes("shtab_webm"))
+      )),
+      el("1654AE6B", el("AE", cat(
+        el("D7", [1]),                          /* TrackNumber */
+        el("73C5", [1]),                        /* TrackUID */
+        el("83", [1]),                          /* TrackType = video */
+        el("86", strBytes("V_VP9")),            /* CodecID */
+        el("E0", cat(el("B0", bytesOf(this.w)), el("BA", bytesOf(this.h))))
+      )))
+    );
+
+    var cl = [], i, j, c, b, tcB;
+    for (i = 0; i < this.clusters.length; i++) {
+      c = this.clusters[i];
+      var bl = [];
+      for (j = 0; j < c.blocks.length; j++) {
+        b = c.blocks[j];
+        tcB = [(b.rel >> 8) & 255, b.rel & 255];
+        bl = bl.concat(el("A3", cat([129], tcB, [b.key ? 128 : 0], b.data)));
+      }
+      cl = cl.concat(el("1F43B675", cat(el("E7", bytesOf(c.tc)), bl)));
+    }
+
+    var all = cat(ebmlHead, el("18538067", cat(segHead, cl)));
+    return new Blob([new Uint8Array(all)], { type: "video/webm" });
+  };
+
+  /* ================= ПОКАДРОВЫЙ РЕНДЕР ВИДЕО ================= */
+
+  var recording = false;
+
+  function nextFrame() {
+    return new Promise(function (res) { requestAnimationFrame(function () { res(); }); });
+  }
+
+  function setProgress(i, n) {
+    var box = document.getElementById("prog");
+    var bar = document.getElementById("progbar");
+    var txt = document.getElementById("progtxt");
+    if (box) box.className = "on";
+    if (bar) bar.style.width = (100 * i / n).toFixed(1) + "%";
+    if (txt) txt.textContent = "кадр " + i + "/" + n;
+  }
+
+  function hideProgress() {
+    var box = document.getElementById("prog");
+    if (box) box.className = "";
+  }
+
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
+  }
+
+  async function renderVideo() {
+    if (recording) return;
+    recording = true;
+
+    var N = 600, FPS = 60;
+    var W = canvas.width, H = canvas.height;
+    var recBtn = document.getElementById("rec");
+    if (recBtn) recBtn.disabled = true;
+
+    var mux = new Muxer(W, H, FPS, Math.round(N * 1000 / FPS));
+    var encoder = null, cstream = null, vt = null, mrec = null, parts = [], stopped = null;
+
+    /* путь 1: WebCodecs — фиксированный таймстемп i/60 */
+    if (typeof VideoEncoder !== "undefined") {
+      var cfg = { codec: "vp09.00.10.08", width: W, height: H, bitrate: 16000000, framerate: FPS };
+      var sup = null;
+      try { sup = await VideoEncoder.isConfigSupported(cfg); } catch (e) { sup = null; }
+      if (sup && sup.supported) {
+        encoder = new VideoEncoder({
+          output: function (chunk) {
+            var buf = new Uint8Array(chunk.byteLength);
+            chunk.copyTo(buf);
+            mux.add(Array.prototype.slice.call(buf), chunk.type === "key", Math.round(chunk.timestamp / 1000));
+          },
+          error: function (e) { console.error("[videoencoder]", e); }
+        });
+        encoder.configure(cfg);
+      }
+    }
+
+    /* путь 2: MediaRecorder с ручным requestFrame (таймстемпы реальные) */
+    if (!encoder) {
+      if (!canvas.captureStream) {
+        statusEl.textContent = "нет ни WebCodecs, ни captureStream — запись невозможна";
+        if (recBtn) recBtn.disabled = false;
+        recording = false; return;
+      }
+      cstream = canvas.captureStream(0);
+      vt = cstream.getVideoTracks()[0];
+      var mt = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+      mrec = new MediaRecorder(cstream, { mimeType: mt, videoBitsPerSecond: 16000000 });
+      mrec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+      stopped = new Promise(function (res) { mrec.onstop = res; });
+      mrec.start();
+      console.warn("[rec] WebCodecs недоступен → MediaRecorder, fps зависит от скорости рендера");
+    }
+
+    paused = true;
+    var t0 = performance.now();
+    setProgress(0, N);
+    statusEl.textContent = "покадровый рендер: 0/" + N;
+
+    for (var i = 0; i < N; i++) {
+      simTime = i / FPS;
+      stepFish(1 / FPS);
+      updateCamera(simTime, 1 / FPS);
+      packFish();
+      draw();
+      await nextFrame();                 /* кадр отрисован — можно забирать */
+
+      if (encoder) {
+        var vf = new VideoFrame(canvas, {
+          timestamp: Math.round(i * 1e6 / FPS),
+          duration: Math.round(1e6 / FPS)
+        });
+        encoder.encode(vf, { keyFrame: (i % 60 === 0) });
+        vf.close();
+        while (encoder.encodeQueueSize > 6) await nextFrame();
+      } else if (vt) {
+        vt.requestFrame();
+      }
+
+      if ((i & 3) === 0) setProgress(i + 1, N);
+    }
+    setProgress(N, N);
+
+    var blob = null;
+    if (encoder) {
+      await encoder.flush();
+      encoder.close();
+      blob = mux.finish();
+    } else {
+      mrec.stop();
+      await stopped;
+      blob = new Blob(parts, { type: "video/webm" });
+    }
+
+    var secs = ((performance.now() - t0) / 1000).toFixed(1);
+    download(blob, "aquarium.webm");
+    statusEl.textContent = "готово: 600 кадров @60fps · " + (blob.size / 1048576).toFixed(1) + " МБ · рендер " + secs + " c";
+    console.log("[video] 600 кадров, " + (blob.size / 1048576).toFixed(2) + " МБ, " + secs + " c рендера");
+
+    if (recBtn) recBtn.disabled = false;
+    hideProgress();
+    recording = false;
+    lastNow = 0;
+    paused = false;                       /* реалтайм обратно */
+  }
+
+  var recBtn = document.getElementById("rec");
+  if (recBtn) recBtn.addEventListener("click", function () {
+    renderVideo().catch(function (e) {
+      console.error(e);
+      statusEl.textContent = "ошибка рендера: " + e.message;
+      recording = false; paused = false;
+      if (recBtn) recBtn.disabled = false;
+    });
+  });
+
+  window.__aquarium = {
+    gl: gl,
+    renderVideo: renderVideo,
+    diag: function () { if (diagBtn) diagBtn.click(); },
+    get time() { return simTime; }
+  };
 })();
 </script>
 </body>
