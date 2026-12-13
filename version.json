@@ -1,0 +1,5 @@
+{
+  "v": "1.3.0",
+  "build": "2026-12-13",
+  "note": "cache-bust: ?v= redirect + versioned recorder.js"
+}
