@@ -314,7 +314,7 @@ vec3 render(vec3 ro, vec3 rd){
   vec3 fogCol = vec3(0.05, 0.15, 0.18);
 
   if (t < 0.0){
-    return fogCol * 0.9 + vec3(0.30, 0.48, 0.55) * godRays(rd.x, 0.5);
+    return fogCol * 0.9 + vec3(0.30, 0.48, 0.55) * godRays(rd.x, 0.5) * (1.0 - uNoRays);
   }
 
   vec3 p = ro + rd * t;
