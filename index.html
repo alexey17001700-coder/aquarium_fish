@@ -723,6 +723,7 @@ void main(){
     gl.uniform1i(U.steps, quality.steps);
     gl.uniform1i(U.shsteps, quality.shsteps);
     gl.uniform1f(U.shadow, quality.shadow);
+    applyDbg();
     gl.uniform1f(U.time, simTime);
     gl.uniform3f(U.camPos, camPos[0], camPos[1], camPos[2]);
     gl.uniform3f(U.camTgt, camTgt[0], camTgt[1], camTgt[2]);
