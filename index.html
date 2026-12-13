@@ -135,8 +135,18 @@ float sdWeed(vec3 p, float bx, float bz, float h, float ph){
   return max(cap, abs(q.y - h * 0.5) - h * 0.5);
 }
 
-float sdFish(vec3 p, vec4 fp, vec4 fd, out float mat){
-  vec3 q = p - fp.xyz;
+/* Каждая рыба — своя SDF со своим transform. Никаких общих smin:
+   рыбы не слипаются в кляксы. Сначала ограничивающая сфера — early exit. */
+float sdFish(vec3 p, int idx, out float mat){
+  mat = -1.0;
+  vec4 fp = uFish[idx * 2];
+  vec4 fd = uFish[idx * 2 + 1];
+
+  vec3 d0 = p - fp.xyz;
+  float bound = length(d0) - FISH_R;
+  if (bound > 0.0) return bound;      /* дальше сферы — геометрию не считаем */
+
+  vec3 q = d0;
   vec3 fwd = normalize(fd.xyz + vec3(0.0, 0.0, 1e-5));
   vec3 upv = vec3(0.0, 1.0, 0.0);
   if (abs(fwd.y) > 0.9) upv = vec3(0.0, 0.0, 1.0);
