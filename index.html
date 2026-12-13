@@ -236,7 +236,7 @@ float calcAO(vec3 p, vec3 n){
   float occ = 0.0;
   float sca = 1.0;
   for (int i = 0; i < 3; i++){
-    float h = 0.01 + 0.12 * float(i) / 2.0;
+    float h = 0.02 + 0.14 * float(i);   /* радиус AO = 0.30, 3 пробы */
     float d = mapOnly(p + n * h);
     occ += (h - d) * sca;
     sca *= 0.9;
